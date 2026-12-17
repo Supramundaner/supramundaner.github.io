@@ -25,6 +25,30 @@
             }
         }
 
+        // Fetch covers shortly before they enter view. Only animate visible videos.
+        var nearby = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (!entry.isIntersecting) return;
+                var media = entry.target;
+                nearby.unobserve(media);
+                if (media.tagName === 'VIDEO') {
+                    media.src = media.dataset.src;
+                    playback.observe(media);
+                } else {
+                    var source = media.parentNode.querySelector('source');
+                    if (source) source.srcset = source.dataset.srcset;
+                    media.src = media.dataset.src;
+                }
+            });
+        }, { rootMargin: '100px 0px' });
+        var playback = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                var video = entry.target;
+                if (entry.isIntersecting) video.play().catch(function () { /* Keep poster if autoplay is blocked. */ });
+                else video.pause();
+            });
+        });
+
         function renderPublicationCard(publication) {
             var card = document.createElement('div');
             card.className = 'pub-card';
@@ -35,29 +59,32 @@
             if (publication.cover.video && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
                 var video = document.createElement('video');
                 video.muted = true;
-                video.autoplay = true;
+                video.preload = 'auto';
                 video.loop = true;
                 video.playsInline = true;
                 video.poster = publication.cover.src;
                 video.setAttribute('aria-label', publication.cover.alt || publication.title);
-                video.src = publication.cover.video;
+                video.dataset.src = publication.cover.video;
+                nearby.observe(video);
                 cover.appendChild(video);
             } else {
                 var picture = document.createElement('picture');
                 if (publication.cover.webp) {
                     var source = document.createElement('source');
-                    source.srcset = publication.cover.webp;
+                    source.dataset.srcset = publication.cover.srcset || publication.cover.webp;
+                    if (publication.cover.srcset) source.sizes = '(max-width: 768px) calc(100vw - 2rem), 260px';
                     source.type = 'image/webp';
                     picture.appendChild(source);
                 }
 
                 var image = document.createElement('img');
-                image.src = publication.cover.src;
+                image.dataset.src = publication.cover.src;
                 image.alt = publication.cover.alt || publication.title;
                 image.loading = 'lazy';
                 image.decoding = 'async';
                 picture.appendChild(image);
                 cover.appendChild(picture);
+                nearby.observe(image);
             }
 
             var info = document.createElement('div');
@@ -114,13 +141,6 @@
             return card;
         }
 
-        function getVisiblePublications() {
-            if (showAllPublications) return allPublications;
-            return allPublications.filter(function (publication) {
-                return publication.selected !== false;
-            });
-        }
-
         function updatePublicationToggle() {
             var toggle = document.getElementById('publicationToggle');
             if (!toggle) return;
@@ -129,6 +149,7 @@
                 return publication.selected === false;
             });
 
+            document.getElementById('publicationsList').classList.toggle('selected-only', !showAllPublications);
             toggle.hidden = !hasHiddenPublications;
             toggle.textContent = showAllPublications ? 'Show selected' : 'Show all';
             toggle.setAttribute('aria-pressed', String(showAllPublications));
@@ -138,20 +159,25 @@
             var container = document.getElementById('publicationsList');
             if (!container) return;
 
+            nearby.disconnect();
+            playback.disconnect();
             var fragment = document.createDocumentFragment();
             var currentYear = '';
-            var publications = getVisiblePublications();
+            var year;
 
-            publications.forEach(function (publication) {
+            allPublications.forEach(function (publication) {
                 if (publication.year !== currentYear) {
-                    var year = document.createElement('div');
-                    year.className = 'pub-year';
+                    year = document.createElement('div');
+                    year.className = 'pub-year extra-publication';
                     year.textContent = publication.year;
                     fragment.appendChild(year);
                     currentYear = publication.year;
                 }
 
-                fragment.appendChild(renderPublicationCard(publication));
+                var card = renderPublicationCard(publication);
+                if (publication.selected === false) card.classList.add('extra-publication');
+                else year.classList.remove('extra-publication');
+                fragment.appendChild(card);
             });
 
             container.replaceChildren(fragment);
@@ -164,7 +190,7 @@
 
             toggle.addEventListener('click', function () {
                 showAllPublications = !showAllPublications;
-                renderPublications();
+                updatePublicationToggle();
             });
         }
 
@@ -270,40 +296,36 @@
         var hero = document.getElementById('home');
         var heroContent = hero.querySelector('.hero-content');
         var ticking = false;
+        var navbar = document.getElementById('navbar');
+        var sections = document.querySelectorAll('section[id]');
+        var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
+        var activeSection;
+        var lastOffset;
 
         function onScroll() {
             if (!ticking) {
                 window.requestAnimationFrame(function () {
                     var scrolled = window.pageYOffset;
 
-                    /* The ridge follows the page while the card recedes behind it. */
-                    hero.style.setProperty('--card-offset', Math.min(280, Math.max(0, scrolled * .78)) + 'px');
-                    hero.style.setProperty('--card-visibility', scrolled >= 290 ? 'hidden' : 'visible');
-                    hero.style.setProperty('--card-opacity', Math.min(1, Math.max(0, (290 - scrolled) / 170)));
-                    heroBg.style.setProperty('--drift', Math.min(32, Math.max(0, scrolled * .14)) + 'px');
-
-                    /* navbar solid on scroll */
-                    var navbar = document.getElementById('navbar');
-                    if (scrolled > 60) {
-                        navbar.classList.add('scrolled');
-                    } else {
-                        navbar.classList.remove('scrolled');
-                    }
-
-                    /* active nav link */
-                    var sections = document.querySelectorAll('section[id]');
-                    var navLinks = document.querySelectorAll('.nav-links a[href^="#"]');
-                    var current  = '';
+                    // Read layout before updating styles, then skip unchanged states.
+                    var current = '';
                     for (var i = 0; i < sections.length; i++) {
-                        if (scrolled >= sections[i].offsetTop - 120) {
-                            current = sections[i].getAttribute('id');
-                        }
+                        if (scrolled >= sections[i].offsetTop - 120) current = sections[i].id;
                     }
-                    for (var j = 0; j < navLinks.length; j++) {
-                        navLinks[j].classList.remove('active');
-                        if (navLinks[j].getAttribute('href') === '#' + current) {
-                            navLinks[j].classList.add('active');
-                        }
+                    if (activeSection !== current) {
+                        activeSection = current;
+                        navLinks.forEach(function (link) {
+                            link.classList.toggle('active', link.hash === '#' + current);
+                        });
+                    }
+                    navbar.classList.toggle('scrolled', scrolled > 60);
+                    var offset = Math.min(360, Math.max(0, scrolled));
+                    if (lastOffset !== offset) {
+                        lastOffset = offset;
+                        hero.style.setProperty('--card-offset', Math.min(280, offset * .78) + 'px');
+                        hero.style.setProperty('--card-visibility', offset >= 290 ? 'hidden' : 'visible');
+                        hero.style.setProperty('--card-opacity', Math.min(1, Math.max(0, (290 - offset) / 170)));
+                        heroBg.style.setProperty('--drift', Math.min(32, offset * .14) + 'px');
                     }
                     ticking = false;
                 });
@@ -323,7 +345,36 @@
         }
         compactPhoto.addEventListener('change', syncPhotoControl);
         syncPhotoControl();
+        // The original photograph is only needed for desktop zoom.
+        var photo;
+        function preparePhoto() {
+            if (compactPhoto.matches || photo) return;
+            photo = new Image();
+            photo.onload = function () {
+                heroBg.classList.add('photo-ready');
+                if (heroBg.classList.contains('photo-pending')) setPhotoExpanded(true);
+            };
+            photo.onerror = function () {
+                photo = null;
+                heroBg.classList.remove('photo-pending');
+            };
+            photo.src = 'assets/bg.jpg';
+        }
+        function cancelPhotoRequest() {
+            if (heroBg.classList.contains('photo-pending')) heroBg.classList.remove('photo-pending');
+        }
+        compactPhoto.addEventListener('change', cancelPhotoRequest);
+        window.addEventListener('scroll', cancelPhotoRequest, { passive: true });
+        heroBg.addEventListener('focus', preparePhoto);
+        heroBg.addEventListener('pointerdown', preparePhoto);
+        heroBg.querySelector('.photo-control').addEventListener('pointerenter', preparePhoto);
         function setPhotoExpanded(expanded) {
+            if (expanded && !heroBg.classList.contains('photo-ready')) {
+                preparePhoto();
+                heroBg.classList.toggle('photo-pending');
+                return;
+            }
+            cancelPhotoRequest();
             hero.classList.toggle('expanded', expanded);
             heroContent.inert = expanded;
             document.getElementById('navbar').inert = expanded;
@@ -339,6 +390,7 @@
             setPhotoExpanded(!hero.classList.contains('expanded'));
         });
         document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') cancelPhotoRequest();
             if (e.key === 'Tab' && hero.classList.contains('expanded')) {
                 e.preventDefault();
                 heroBg.focus();

@@ -9,8 +9,11 @@
     <link rel="preload" as="image" media="(min-width: 769px)" href="assets/alps-screen.webp" type="image/webp" fetchpriority="high">
     <link rel="preload" as="image" media="(max-width: 768px)" href="assets/alps-screen-small.webp" type="image/webp" fetchpriority="high">
     <link rel="preload" as="image" href="assets/profile.webp" type="image/webp" fetchpriority="high">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
+    <link rel="preload" href="assets/fonts/solid.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fonts/brands.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="publications.json" as="fetch" crossorigin>
+    <script src="scripts.js" defer></script>
 </head>
 <body>
 
@@ -44,7 +47,7 @@
         <div class="hero-content">
             <picture class="profile-photo-wrap">
                 <source srcset="assets/profile.webp" type="image/webp">
-                <img src="assets/profile.png" alt="Yuzhuo Ao" class="profile-photo" width="600" height="652" loading="eager" fetchpriority="high" decoding="async">
+                <img src="assets/profile.png" alt="Yuzhuo Ao" class="profile-photo" width="600" height="652" loading="eager" fetchpriority="high" decoding="sync">
             </picture>
             <div class="hero-card">
                 <h1>Yuzhuo Ao</h1>
@@ -187,7 +190,5 @@
         </figure>
         <p>&copy; 2026 Yuzhuo Ao &middot; All rights reserved. &middot; Last updated: 12/2026</p>
     </footer>
-    <!-- ====== Scripts ====== -->
-    <script src="scripts.js" defer></script>
 </body>
 </html>
