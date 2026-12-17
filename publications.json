@@ -1,6 +1,34 @@
 [
   {
     "year": "2026",
+    "title": "FoMo: Generative 4D Morphing for Motion Tracking",
+    "selected": true,
+    "venueTag": "ICLR 2027",
+    "cover": {
+      "src": "assets/Papers/FoMo/poster.jpg",
+      "video": "assets/Papers/FoMo/cover.mp4",
+      "alt": "FoMo transforms footage of a horse and rider into a moving 3D mesh and traces the path of a hoof."
+    },
+    "links": [
+      {
+        "label": "Paper",
+        "href": "assets/Papers/FoMo/FoMo.pdf",
+        "icon": "fas fa-file-pdf"
+      }
+    ],
+    "authors": [
+      { "name": "Yuzhuo Ao", "suffix": "*", "highlight": true },
+      { "name": "Minyue Dai", "suffix": "*" },
+      { "name": "Yumeng Li", "suffix": "†" },
+      { "name": "Ying-Tian Liu" },
+      { "name": "Yuan-Chen Guo" },
+      { "name": "Yinghao Xu" },
+      { "name": "Yan-Pei Cao" }
+    ],
+    "note": "* Equal contribution. † Project lead."
+  },
+  {
+    "year": "2026",
     "title": "SK-Adapter: Skeleton-Based Structural Control for Native 3D Generation",
     "selected": true,
     "venueTag": "ECCV 2026",
@@ -32,7 +60,7 @@
   {
     "year": "2025",
     "title": "ReasonNavi: Human-Inspired Global Map Reasoning for Zero-Shot Embodied Navigation",
-    "selected": true,
+    "selected": false,
     "cover": {
       "src": "assets/Papers/ReasonNavi/global_reasoning.png",
       "webp": "assets/Papers/ReasonNavi/global_reasoning.webp",

@@ -32,21 +32,33 @@
             var cover = document.createElement('div');
             cover.className = 'pub-cover';
 
-            var picture = document.createElement('picture');
-            if (publication.cover.webp) {
-                var source = document.createElement('source');
-                source.srcset = publication.cover.webp;
-                source.type = 'image/webp';
-                picture.appendChild(source);
-            }
+            if (publication.cover.video && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                var video = document.createElement('video');
+                video.muted = true;
+                video.autoplay = true;
+                video.loop = true;
+                video.playsInline = true;
+                video.poster = publication.cover.src;
+                video.setAttribute('aria-label', publication.cover.alt || publication.title);
+                video.src = publication.cover.video;
+                cover.appendChild(video);
+            } else {
+                var picture = document.createElement('picture');
+                if (publication.cover.webp) {
+                    var source = document.createElement('source');
+                    source.srcset = publication.cover.webp;
+                    source.type = 'image/webp';
+                    picture.appendChild(source);
+                }
 
-            var image = document.createElement('img');
-            image.src = publication.cover.src;
-            image.alt = publication.cover.alt || publication.title;
-            image.loading = 'lazy';
-            image.decoding = 'async';
-            picture.appendChild(image);
-            cover.appendChild(picture);
+                var image = document.createElement('img');
+                image.src = publication.cover.src;
+                image.alt = publication.cover.alt || publication.title;
+                image.loading = 'lazy';
+                image.decoding = 'async';
+                picture.appendChild(image);
+                cover.appendChild(picture);
+            }
 
             var info = document.createElement('div');
             info.className = 'pub-info';
@@ -134,14 +146,8 @@
                 if (publication.year !== currentYear) {
                     var year = document.createElement('div');
                     year.className = 'pub-year';
-                    if (currentYear) year.style.marginTop = '1.8rem';
                     year.textContent = publication.year;
-
-                    var line = document.createElement('div');
-                    line.className = 'pub-year-line';
-
                     fragment.appendChild(year);
-                    fragment.appendChild(line);
                     currentYear = publication.year;
                 }
 
@@ -252,36 +258,29 @@
 
         setupNewsScrollbar();
 
-        /* --- Random background vertical offset --- */
-        var heroBgImg = document.getElementById('heroBgImg');
-        var heroBg    = document.getElementById('heroBg');
-        var hero      = document.querySelector('.hero');
-        var ticking   = false;
-
-        function positionBg() {
-            var img = heroBgImg;
-            if (!img.naturalWidth) return;
-            // Cancelled "always retain full width" design to adapt to any window size.
-            // Using object-fit: cover in CSS instead.
-            img.style.top = '0px';
+        // MapMyVisitors measures its parent only once, even on rotation.
+        var visitorMap = document.querySelector('.visitor-map');
+        if (visitorMap) {
+            new ResizeObserver(function (entries) {
+                visitorMap.style.setProperty('--map-scale', entries[0].contentRect.width / 420);
+            }).observe(visitorMap);
         }
-        heroBgImg.addEventListener('load', positionBg);
-        if (heroBgImg.complete) positionBg();
-        window.addEventListener('resize', positionBg);
+
+        var heroBg = document.getElementById('heroBg');
+        var hero = document.getElementById('home');
+        var heroContent = hero.querySelector('.hero-content');
+        var ticking = false;
 
         function onScroll() {
             if (!ticking) {
                 window.requestAnimationFrame(function () {
                     var scrolled = window.pageYOffset;
 
-                    /* parallax: background image moves at 35 % of scroll speed */
-                    if (heroExpanded) {
-                        heroBgImg.style.setProperty('--hero-parallax', '0px');
-                    } else if (scrolled <= hero.offsetHeight && window.innerWidth > 768) {
-                        heroBgImg.style.setProperty('--hero-parallax', scrolled * 0.35 + 'px');
-                    } else {
-                        heroBgImg.style.setProperty('--hero-parallax', '0px');
-                    }
+                    /* The ridge follows the page while the card recedes behind it. */
+                    hero.style.setProperty('--card-offset', Math.min(280, Math.max(0, scrolled * .78)) + 'px');
+                    hero.style.setProperty('--card-visibility', scrolled >= 290 ? 'hidden' : 'visible');
+                    hero.style.setProperty('--card-opacity', Math.min(1, Math.max(0, (290 - scrolled) / 170)));
+                    heroBg.style.setProperty('--drift', Math.min(32, Math.max(0, scrolled * .14)) + 'px');
 
                     /* navbar solid on scroll */
                     var navbar = document.getElementById('navbar');
@@ -312,30 +311,40 @@
             }
         }
         window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
 
 
-        /* --- Background expand (desktop only) --- */
-        var heroExpanded = false;
-        hero.addEventListener('click', function (e) {
-            if (window.innerWidth <= 768) return;
-            if (!heroExpanded) {
-                /* ignore clicks on interactive children */
-                if (e.target.closest('.hero-card, .profile-photo, a, button')) return;
-                heroBgImg.style.setProperty('--hero-parallax', '0px');
-                hero.classList.add('expanded');
-                heroExpanded = true;
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            } else {
-                hero.classList.remove('expanded');
-                heroExpanded = false;
-                positionBg();
+        /* --- Background expand --- */
+        var compactPhoto = window.matchMedia('(max-width: 768px), (hover: none) and (pointer: coarse)');
+        function syncPhotoControl() {
+            if (compactPhoto.matches && hero.classList.contains('expanded')) setPhotoExpanded(false);
+            heroBg.disabled = compactPhoto.matches;
+            heroBg.setAttribute('aria-hidden', String(compactPhoto.matches));
+        }
+        compactPhoto.addEventListener('change', syncPhotoControl);
+        syncPhotoControl();
+        function setPhotoExpanded(expanded) {
+            hero.classList.toggle('expanded', expanded);
+            heroContent.inert = expanded;
+            document.getElementById('navbar').inert = expanded;
+            heroBg.setAttribute('aria-expanded', String(expanded));
+            heroBg.setAttribute('aria-label', expanded ? 'Close photo' : 'View full mountain photo');
+            if (expanded) {
+                heroBg.focus({preventScroll: true});
+                var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                window.scrollTo({ top: 0, behavior: reducedMotion ? 'instant' : 'smooth' });
             }
+        }
+        heroBg.addEventListener('click', function () {
+            setPhotoExpanded(!hero.classList.contains('expanded'));
         });
         document.addEventListener('keydown', function (e) {
-            if (e.key === 'Escape' && heroExpanded) {
-                hero.classList.remove('expanded');
-                heroExpanded = false;
-                positionBg();
+            if (e.key === 'Tab' && hero.classList.contains('expanded')) {
+                e.preventDefault();
+                heroBg.focus();
+            }
+            if (e.key === 'Escape' && hero.classList.contains('expanded')) {
+                setPhotoExpanded(false);
             }
         });
 

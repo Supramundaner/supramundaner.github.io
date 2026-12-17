@@ -6,7 +6,8 @@
     <title>Yuzhuo Ao</title>
     <meta name="description" content="Yuzhuo Ao's academic homepage">
     <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
-    <link rel="preload" as="image" href="assets/background.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" media="(min-width: 769px)" href="assets/alps-screen.webp" type="image/webp" fetchpriority="high">
+    <link rel="preload" as="image" media="(max-width: 768px)" href="assets/alps-screen-small.webp" type="image/webp" fetchpriority="high">
     <link rel="preload" as="image" href="assets/profile.webp" type="image/webp" fetchpriority="high">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="stylesheet" href="styles.css">
@@ -34,14 +35,12 @@
 
     <!-- ====== Hero Section ====== -->
     <section class="hero" id="home">
-        <div class="hero-bg" id="heroBg">
-            <picture>
-                <source srcset="assets/background.webp" type="image/webp">
-                <img src="assets/background.jpeg" alt="" id="heroBgImg" fetchpriority="high" decoding="async">
-            </picture>
-        </div>
-        <div class="hero-overlay"></div>
-        <div class="hero-shadow"></div>
+        <button type="button" class="hero-bg" id="heroBg" aria-expanded="false" aria-label="View full mountain photo">
+            <span class="poster-grid"></span>
+            <span class="poster-peaks"></span>
+            <img class="hero-glider" src="assets/glider-print.svg" alt="" width="294" height="286">
+            <span class="photo-control" aria-hidden="true"><i class="fas fa-expand"></i></span>
+        </button>
         <div class="hero-content">
             <picture class="profile-photo-wrap">
                 <source srcset="assets/profile.webp" type="image/webp">
@@ -49,11 +48,7 @@
             </picture>
             <div class="hero-card">
                 <h1>Yuzhuo Ao</h1>
-                <p class="hero-subtitle hero-subtitle-full">
-                    BSc Student in Data Science and Technology<br>
-                    The Hong Kong University of Science and Technology
-                </p>
-                <p class="hero-subtitle hero-subtitle-short">
+                <p class="hero-subtitle">
                     BSc Student in Data Science &amp; Technology, HKUST
                 </p>
                 <div class="hero-icons">
@@ -76,11 +71,7 @@
             </div>
         </div>
         <div class="photo-caption">Photo taken by me in Interlaken, Switzerland.</div>
-        <span class="hero-expand-hint">Click anywhere to close</span>
     </section>
-
-    <!-- Shadow transition between background and text (desktop only) -->
-    <div class="hero-shadow"></div>
 
     <!-- ====== About ====== -->
     <section class="section" id="about">
@@ -119,6 +110,10 @@
             <div class="section-divider"></div>
             <div class="news-window">
                 <ul class="news-list" id="newsList">
+                    <li class="news-item">
+                        <span class="news-date">2026 / 12</span>
+                        <span class="news-text">Our paper <a href="assets/Papers/FoMo/FoMo.pdf" target="_blank" rel="noopener noreferrer">FoMo</a> is accepted to ICLR 2027!</span>
+                    </li>
                     <li class="news-item">
                         <span class="news-date">2026 / 06</span>
                         <span class="news-text">Our Paper <a href="https://arxiv.org/abs/2603.14152" target="_blank" rel="noopener noreferrer">SK-Adapter</a> is accepted to ECCV 2026!</span>
@@ -184,14 +179,14 @@
 
     <!-- ====== Footer ====== -->
     <footer>
-        <p>&copy; 2026 Yuzhuo Ao &middot; All rights reserved. &middot; Last updated: 08/2026</p>
+        <figure class="visitor-map">
+            <figcaption>Visitor Map</figcaption>
+            <div class="visitor-widget" inert>
+                <script async id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d=oRvgGa_VtgbfiLd78wrT2iGCbFx-fzSvvb1KLo0EY_E&amp;cl=ffffff&amp;co=1a3a6b&amp;w=a&amp;t=tt"></script>
+            </div>
+        </figure>
+        <p>&copy; 2026 Yuzhuo Ao &middot; All rights reserved. &middot; Last updated: 12/2026</p>
     </footer>
-    <div
-        aria-hidden="true"
-        style="position:absolute;left:-9999px;top:auto;width:100px;height:100px;overflow:hidden;opacity:0;pointer-events:none;"
-    >
-        <script type="text/javascript" id="mapmyvisitors" src="https://mapmyvisitors.com/map.js?d=oRvgGa_VtgbfiLd78wrT2iGCbFx-fzSvvb1KLo0EY_E&cl=ffffff&w=a"></script>
-    </div>
     <!-- ====== Scripts ====== -->
     <script src="scripts.js" defer></script>
 </body>
