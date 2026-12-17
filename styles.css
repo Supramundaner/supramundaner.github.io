@@ -271,10 +271,12 @@
         }
         /* Desktop layout from the editor. Keep the portrait and wing inside narrow windows. */
         @media (min-width: 769px) {
+            .hero { --card-y: -14px; }
+            .poster-grid::before { top: calc(var(--card-top) + var(--card-y)); }
             .hero:not(.expanded) { height: calc(var(--poster-height) + 12px); }
             .hero:not(.expanded) .hero-content {
                 transform-origin: top center;
-                transform: translate(max(-29px, 383.92px - 50vw), -14px) scale(1.27);
+                transform: translate(max(-29px, 383.92px - 50vw), var(--card-y)) scale(1.27);
             }
             .hero:not(.expanded) .poster-peaks {
                 left: calc(50% - 9px);
