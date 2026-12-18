@@ -285,20 +285,18 @@
                 background-position: center, center bottom calc(var(--landscape-width) * 154 / 2428 + 10px);
             }
             .hero:not(.expanded) .hero-glider {
-                transform: translate(-50%, -50%) translate(52px, 130px) scale(.74);
+                transform: translate(-50%, -50%) translate(-63px, 123px) scale(.5);
             }
         }
         @media (min-width: 769px) and (max-width: 1000px) {
             .hero:not(.expanded) .hero-glider {
                 left: min(90%, calc(100% - 89px));
+                top: calc(59px - 123px);
             }
-        }
-        @media (min-width: 769px) and (max-width: 852px) {
-            .hero:not(.expanded) .hero-glider { top: calc(59px - 130px); }
         }
         @media (min-width: 1001px) and (max-width: 1280px) {
             .hero:not(.expanded) .hero-glider {
-                left: min(clamp(84%, calc(50% + 3.5 * var(--grid)), 91%), calc(100% - 60px - 4.52vw));
+                left: max(calc(50% + 472px), min(clamp(84%, calc(50% + 3.5 * var(--grid)), 91%), calc(100% - 60px - 4.52vw)));
             }
         }
         .profile-photo-wrap {
